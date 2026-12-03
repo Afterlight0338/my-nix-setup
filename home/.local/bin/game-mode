@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Super+G: Caelestia game mode, direct scanout (fullscreen game skips composition) and
+# nice -10 on osu!'s hot threads through RealtimeKit (the same thing PipeWire uses).
+# Turning game mode off makes Caelestia reload the config, which puts direct_scanout back.
+
+# osu! only gets boosted if it is already running when game mode turns on.
+# rtkit rate-limits requests, so only the main/Update/Draw/Audio threads get it, not all ~60.
+boost() { # $1 = nice value
+    local p t
+    p=$(pgrep -x 'osu!' | head -n1) || return 0
+    [ -n "$p" ] || return 0
+    for t in /proc/$p/task/*; do
+        case "$(cat "$t/comm" 2>/dev/null)" in
+            'osu!'|*GameThr*)
+                if [ "$1" = 0 ]; then renice -n 0 -p "${t##*/}" >/dev/null 2>&1
+                else busctl --system call org.freedesktop.RealtimeKit1 /org/freedesktop/RealtimeKit1 \
+                    org.freedesktop.RealtimeKit1 MakeThreadHighPriorityWithPID tti "$p" "${t##*/}" -- "$1" >/dev/null 2>&1
+                fi ;;
+        esac
+    done
+}
+
+caelestia shell gameMode toggle
+if [ "$(caelestia shell gameMode isEnabled)" = true ]; then
+    hyprctl eval 'hl.config({ render = { direct_scanout = 1 } })'
+    boost -10
+else
+    boost 0
+fi

@@ -1,0 +1,22 @@
+{
+  "theme": {
+    "enableTerm": true,
+    "enableHypr": true,
+    "enableBtop": true,
+    "enableGtk": true,
+    "enableQt": false,
+    "enableChromium": false,
+    "enableDiscord": true,
+    "enableSpicetify": false,
+    "enablePandora": false,
+    "enableFuzzel": false,
+    "enableNvtop": false,
+    "enableHtop": false,
+    "enableWarp": false,
+    "enableZed": false,
+    "enableCava": false,
+    "iconTheme": "Papirus-Dark",
+    "iconThemeLight": "Papirus-Light",
+    "iconThemeDark": "Papirus-Dark"
+  }
+}
